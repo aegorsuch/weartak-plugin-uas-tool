@@ -102,7 +102,7 @@ if ($LASTEXITCODE -ne 0) {
     throw 'Could not inspect the Dev APK manifest.'
 }
 $manifestText = $manifestOutput -join "`n"
-if ($manifestText -notmatch 'package="com\.weartak\.plugin\.uastool"') {
+if ($manifestText -notmatch 'package="com\.weartak\.plugin\.uastool\.dev"') {
     throw 'Dev APK has an unexpected application ID.'
 }
 $serviceBlock = ($manifestText -split '(?m)(?=^\s*E: )') |

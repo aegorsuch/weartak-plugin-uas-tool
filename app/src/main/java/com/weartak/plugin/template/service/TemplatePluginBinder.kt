@@ -44,7 +44,7 @@ class TemplatePluginBinder(
     context: Context? = null,
 ) : IWearTakPlugin.Stub() {
 
-    private val pluginDisplayName = "UAS Tool"
+    private val pluginDisplayName = BuildConfig.PLUGIN_DISPLAY_NAME
     private val appContext = context?.applicationContext
     private val overlayLock = Any()
     private class HostSession(val uid: Int, @Volatile var active: Boolean = true)
@@ -255,7 +255,7 @@ class TemplatePluginBinder(
     override fun getMainUiSchema(): PluginMainUiSchemaParcel {
         log("getMainUiSchema")
         return PluginMainUiSchemaParcel(cards = listOf(
-            statusCard("UAS Tool", "Tap map to select a point; aircraft controls unavailable"),
+            statusCard(pluginDisplayName, "Tap map to select a point; aircraft controls unavailable"),
         ))
     }
 

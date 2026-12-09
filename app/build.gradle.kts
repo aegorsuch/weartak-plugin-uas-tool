@@ -14,11 +14,14 @@ android {
         versionCode = 2
         versionName = "0.1.1-dev"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "PLUGIN_DISPLAY_NAME", "\"UAS Tool\"")
     }
 
     buildTypes {
         debug {
             isMinifyEnabled = false
+            applicationIdSuffix = ".dev"
+            buildConfigField("String", "PLUGIN_DISPLAY_NAME", "\"UAS Tool dev\"")
         }
         release {
             isMinifyEnabled = false

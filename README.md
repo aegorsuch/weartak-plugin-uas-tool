@@ -53,7 +53,10 @@ Dev-signed APK to `app\build\outputs\apk\debug\app-debug-dev.apk`; credentials
 are passed to `apksigner` through process-only environment variables and are
 not stored in the repository. Debug services require
 `com.weartak.wearos.dev.permission.BIND_PLUGIN`, owned by WearTAK Dev. Release
-services retain the production signature permission and signing policy.
+services retain the production signature permission and signing policy. The
+debug APK uses package `com.weartak.plugin.uastool.dev`, displays **UAS Tool
+Dev** as its app name, and shows **UAS Tool dev** in the WearTAK plugins menu;
+release retains package `com.weartak.plugin.uastool` and label **UAS Tool**.
 
 ## Developer Notes
 
