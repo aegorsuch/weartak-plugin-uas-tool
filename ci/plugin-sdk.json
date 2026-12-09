@@ -1,0 +1,31 @@
+{
+  "repository": "https://github.com/aegorsuch/weartak-plugin-sdk.git",
+  "commit": "cfbab369254a3b211d3dbf056b406578acb59932",
+  "tree": "8b991b21ab40b01eaafbeb1fb380a8fe4fbd724c",
+  "overlay": {
+    "archive": "ci/plugin-sdk-transport/transport-v1-overlay.zip",
+    "archive_sha256": "a51f54fbfc1c95a9583ac97daeec2f957fb42de87d27a9bbd823597184033ffd",
+    "inventory": "ci/plugin-sdk-transport/overlay-source.sha256",
+    "source_sha256": "a818af15b3328b817b972e2fe81d9585cb54e9a952a0ec8e13936ee5987ee6a6",
+    "source_repository": "https://github.com/aegorsuch/weartak-wearos.git",
+    "source_commit": "c59e67d3382fe158a5d75b2aa96bcf57cff8a766",
+    "source_tree": "c7951f8cd2d0fa6344aa664edeb7fcdac0feee85"
+  },
+  "aar_sha256": {
+    "debug": {
+      "windows": "11aa63b88ae57bbb7b6803233db652b0ea29296ca7e363f90c44230245a96437"
+    },
+    "release": {
+      "windows": "409f2e556c0858247ca80601d7789c8c2450b40988527786daecf7cc46325d99",
+      "linux": "929c115fb5ce6aef5dbb924bfce6ed7ee98c82c5c74f0c2fca9d000b37143f8d"
+    }
+  },
+  "normalized_member_sha256": {
+    "debug": "4809226660d83734ba4ef8142497909ab55fb959ec6c4463d364c3595585e6d6",
+    "release": "91c6dc8e0a8ef57ad0c5634e5e78d4f8e271fc477eec1be4d955c4a89800b10f"
+  },
+  "previous_aar_sha256": {
+    "debug": "4a02c90b3bee6a0c63337640e8fe609626b8758be4c4d359e4ec8ac2710458d2",
+    "release": "d0dc15f6f7ad7c70003c832c672483d798df76e1968b12911ae76914b4a38b4f"
+  }
+}

@@ -26,13 +26,14 @@ class UasOperatorMenuTest {
 
         assertEquals("com.weartak.plugin.uastool", plugin.pluginInfo.pluginId)
         assertEquals("UAS Tool", plugin.pluginInfo.displayName)
+        assertEquals(3, plugin.apiVersion)
         assertTrue(plugin.capabilities.hostedMainUi)
         val cards = plugin.mainUiSchema.cards
         assertTrue(MainUiSchemaContractValidator.validate(plugin.mainUiSchema) is ContractValidationResult.Ok)
         assertEquals(1, cards.size)
         assertEquals("STATUS", cards.single().cardType)
         assertEquals("host.map.overlay.v1", cards.single().cardId)
-        val unavailable = "Native map overlay required - preview only; aircraft controls unavailable"
+        val unavailable = "Tap map to select a point; aircraft controls unavailable"
         assertEquals(unavailable, cards.single().subtitle)
         listOf("operator.go", "operator.pause", "operator.home", "map.preview.destination", "operator.follow")
             .forEach { plugin.invokeMainUiAction(it, Bundle()) }

@@ -16,6 +16,15 @@ import com.weartak.plugin.sdk.mapoverlay.v1.IPluginMapOverlayHost
 import com.weartak.plugin.sdk.lifecycle.PluginLifecycleEvent
 import com.weartak.plugin.sdk.lifecycle.PluginLifecycleMachine
 import com.weartak.plugin.sdk.model.PluginInitParcel
+import com.weartak.plugin.sdk.nearbyimport.aidl.IWearTakPkcs12ImportControlV1
+import com.weartak.plugin.sdk.nearbyimport.model.Pkcs12ImportCapabilityParcel
+import com.weartak.plugin.sdk.serverpackage.aidl.IWearTakServerPackageControlV1
+import com.weartak.plugin.sdk.serverpackage.model.ServerPackageCapabilityParcel
+import com.weartak.plugin.sdk.v3.aidl.IWearTakPcmCallback
+import com.weartak.plugin.sdk.v3.aidl.IWearTakPluginHostControlV3
+import com.weartak.plugin.sdk.v3.model.HostCapabilitiesV3Parcel
+import com.weartak.plugin.sdk.v3.model.PcmSubscriptionRequestParcel
+import com.weartak.plugin.sdk.v3.model.PcmSubscriptionResultParcel
 import org.junit.After
 import org.junit.Before
 import org.junit.Assert.*
@@ -218,6 +227,22 @@ class UasMapOverlayTest {
         plugin.shutdownPlugin()
     }
 
+    @Test fun v3InitializationKeepsOverlayLifecycleWithoutUsingPcmControl() {
+        val plugin = newPlugin()
+        assertEquals(3, plugin.apiVersion)
+        plugin.initializePluginV3(validInit(), null, null, unusedPcmControl())
+        plugin.startPlugin()
+
+        val overlay = IPluginMapOverlay.Stub.asInterface(
+            plugin.mainUiState.getBinder(UasMapOverlay.STATE_KEY),
+        )
+        assertEquals(5, overlay.layout.getParcelableArrayList("controls", Bundle::class.java)!!.size)
+
+        plugin.shutdownPlugin()
+        assertTrue(plugin.mainUiState.isEmpty)
+        assertRevoked(overlay)
+    }
+
     @Test fun matchingClaimedUidCannotBypassSignatureAuthorization() {
         val foreignUid = Process.myUid() + 100
         val host = PackageInfo().apply {
@@ -255,6 +280,35 @@ class UasMapOverlayTest {
             startPlugin()
             assertEquals(setOf(UasMapOverlay.STATE_KEY), mainUiState.keySet())
         }
+    }
+
+    private fun newPlugin() = PluginLifecycleMachine()
+        .apply { dispatch(PluginLifecycleEvent.BIND_ATTACHED) }
+        .let { TemplatePluginBinder(it, context) }
+
+    private fun unusedPcmControl() = object : IWearTakPluginHostControlV3.Stub() {
+        override fun subscribePcm(
+            request: PcmSubscriptionRequestParcel?,
+            callback: IWearTakPcmCallback?,
+        ): PcmSubscriptionResultParcel = error("UAS Tool does not consume PCM")
+
+        override fun unsubscribePcm(subscriptionId: String?): PcmSubscriptionResultParcel =
+            error("UAS Tool does not consume PCM")
+
+        override fun getHostCapabilities(): HostCapabilitiesV3Parcel =
+            error("UAS Tool does not consume PCM")
+
+        override fun getPkcs12ImportCapability(): Pkcs12ImportCapabilityParcel =
+            error("UAS Tool does not consume PCM")
+
+        override fun getPkcs12ImportControlV1(): IWearTakPkcs12ImportControlV1? =
+            error("UAS Tool does not consume PCM")
+
+        override fun getServerPackageCapability(): ServerPackageCapabilityParcel =
+            error("UAS Tool does not consume PCM")
+
+        override fun getServerPackageControlV1(): IWearTakServerPackageControlV1? =
+            error("UAS Tool does not consume PCM")
     }
 
     private fun assertRevoked(overlay: IPluginMapOverlay) {

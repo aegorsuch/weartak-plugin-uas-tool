@@ -18,8 +18,9 @@
 
     <application
         android:allowBackup="true"
-        android:icon="@android:drawable/sym_def_app_icon"
+        android:icon="@mipmap/uas_tool_app_icon"
         android:label="@string/app_name"
+        android:roundIcon="@mipmap/uas_tool_app_icon"
         android:supportsRtl="true"
         android:theme="@style/Theme.WearTakPluginTemplate">
 

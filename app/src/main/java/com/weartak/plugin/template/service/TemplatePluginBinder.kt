@@ -10,6 +10,8 @@ import com.weartak.plugin.sdk.aidl.IWearTakHostCallback
 import com.weartak.plugin.sdk.aidl.IWearTakPlugin
 import com.weartak.plugin.sdk.aidl.IWearTakPluginControl
 import com.weartak.plugin.sdk.v2.aidl.IWearTakPluginHostControlV2
+import com.weartak.plugin.sdk.v3.WearTakPluginV3Contract
+import com.weartak.plugin.sdk.v3.aidl.IWearTakPluginHostControlV3
 import com.weartak.plugin.sdk.binder.PluginBinderErrorReporter
 import com.weartak.plugin.sdk.binder.PluginBinderGuard
 import com.weartak.plugin.sdk.lifecycle.PluginLifecycleEvent
@@ -80,7 +82,7 @@ class TemplatePluginBinder(
 
     override fun getApiVersion(): Int {
         log("getApiVersion")
-        return WearTakPluginContract.CONTRACT_API_VERSION
+        return WearTakPluginV3Contract.CONTRACT_API_VERSION
     }
 
     override fun getStatus(): PluginStatusParcel {
@@ -100,10 +102,29 @@ class TemplatePluginBinder(
         pluginControl: IWearTakPluginControl?,
         pluginControlV2: IWearTakPluginHostControlV2?,
     ) {
-        log("initializePluginV2 host=${init?.hostPackageName} uid=${init?.hostUid}")
+        initializePluginCommon(init, pluginControl, pluginControlV2, "initializePluginV2")
+    }
+
+    @Synchronized override fun initializePluginV3(
+        init: PluginInitParcel?,
+        pluginControl: IWearTakPluginControl?,
+        pluginControlV2: IWearTakPluginHostControlV2?,
+        hostControlV3: IWearTakPluginHostControlV3?,
+    ) {
+        // V3 adds host-to-plugin PCM control; UAS Tool has no PCM consumer.
+        initializePluginCommon(init, pluginControl, pluginControlV2, "initializePluginV3")
+    }
+
+    private fun initializePluginCommon(
+        init: PluginInitParcel?,
+        pluginControl: IWearTakPluginControl?,
+        pluginControlV2: IWearTakPluginHostControlV2?,
+        operation: String,
+    ) {
+        log("$operation host=${init?.hostPackageName} uid=${init?.hostUid}")
         guard.command(
-            operation = "initializePluginV2",
-            onShutdown = { emitIllegalState("initializePluginV2") },
+            operation = operation,
+            onShutdown = { emitIllegalState(operation) },
         ) {
             check(!destroyed) { "Plugin service was destroyed" }
             val authenticatedUid = init?.let { authenticateHost(it) }
@@ -234,7 +255,7 @@ class TemplatePluginBinder(
     override fun getMainUiSchema(): PluginMainUiSchemaParcel {
         log("getMainUiSchema")
         return PluginMainUiSchemaParcel(cards = listOf(
-            statusCard("UAS Tool", "Native map overlay required - preview only; aircraft controls unavailable"),
+            statusCard("UAS Tool", "Tap map to select a point; aircraft controls unavailable"),
         ))
     }
 

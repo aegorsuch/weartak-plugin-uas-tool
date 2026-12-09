@@ -6,16 +6,15 @@ WearTAK hosted operator-mode prototype for UAS Tool.
 
 ## Status
 
-UI scaffold only. On a compatible WearTAK host, opening the plugin shows a
-map preview with five UAS Tool icons. Quick fly to can select a preview point;
-it sends no command. Other controls remain unavailable. Observer mode is
-intended to show CoT aircraft on the watch map without a phone. Operator mode
-is intended to use WearTAK Companion to
-connect the watch to an ATAK phone running UAS Tool. A UAS-specific Companion
-bridge and both integrations are not implemented. Aircraft connection,
-telemetry, commands, altitude control, map destination selection, and follow-me
-behavior are not implemented. All operator controls are disabled; no flight
-commands are sent.
+On a compatible WearTAK host, the map overlay shows five UAS Tool controls.
+Tap **Quick fly to**, then tap the map to select a point; selection stays local
+and sends no command. Other aircraft controls remain unavailable. Observer
+mode is intended to show CoT aircraft on the watch map without a phone.
+Operator mode is intended to use WearTAK Companion to connect the watch to an
+ATAK phone running UAS Tool. A UAS-specific Companion bridge and both
+integrations are not implemented. Aircraft connection, telemetry, commands,
+altitude control, map destination execution, and follow-me behavior are not
+implemented. No flight commands are sent.
 
 ## Point of Contacts
 
@@ -41,6 +40,12 @@ Requires JDK 17, Android SDK API 34, and Android Build Tools 35.0.0.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build-dev.ps1
 ```
 
+Rebuild and verify the source-pinned SDK AARs before changing the SDK pin:
+
+```powershell
+python .\ci\build_plugin_sdk.py
+```
+
 The script loads WearTAK Dev's protected signing metadata from
 `%LOCALAPPDATA%\WearTAK\DevSigning\signing.clixml`, signs a separate APK, and
 verifies its certificate, manifest, and ZIP alignment. It writes the
@@ -52,13 +57,15 @@ services retain the production signature permission and signing policy.
 
 ## Developer Notes
 
-Copied from the WearTAK plugin template with bundled SDK AARs. Public
-redistribution permission for the SDK AARs and UAS Tool icons was confirmed.
-See [third-party notices](THIRD_PARTY_NOTICES.md) for hashes and known
-attribution/license metadata.
+Copied from the WearTAK plugin template. SDK AARs are built from the pinned
+GPL-3.0 source and transport overlay; source pins, hashes, notices, and rebuild
+instructions are in [third-party notices](THIRD_PARTY_NOTICES.md) and `ci/`.
+The app icon matches the ATAK UAS Tool listing. The user confirmed
+redistribution rights and GPL-3.0 for the SDK and UAS Tool icon assets.
 
 ## License
 
-Original project code is licensed under [GPL-3.0-only](LICENSE). Third-party
-SDK artifacts and icons retain separate terms documented in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Original project code is licensed under [GPL-3.0-only](LICENSE). The bundled
+SDK and UAS Tool icon assets are identified as GPL-3.0 in
+[third-party notices](THIRD_PARTY_NOTICES.md). SDK license and additional
+permission notices are bundled in the app assets.
