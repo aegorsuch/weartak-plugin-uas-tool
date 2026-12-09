@@ -1,0 +1,6 @@
+/**
+ * Debug signing is intentionally not overridden here.
+ *
+ * build-dev.ps1 signs a separate APK with the WearTAK Dev certificate after Gradle
+ * builds the ordinary debug APK.
+ */

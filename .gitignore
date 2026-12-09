@@ -1,0 +1,16 @@
+.gradle/
+**/build/
+.idea/
+.kotlin/
+local.properties
+signing.properties
+*.iml
+*.apk
+*.log
+*.jks
+*.keystore
+gradle/*with-shared-signing.backup
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">UAS Tool</string>
+    <string name="uas_go">Go — unavailable</string>
+    <string name="uas_pause">Pause — unavailable</string>
+    <string name="uas_home">Return home — unavailable</string>
+    <string name="uas_flyto">Quick fly to — select preview point only</string>
+    <string name="uas_follow">Follow me — unavailable</string>
+    <string name="settings_title">WearTAK plugin app template</string>
+    <string name="template_main_hint">WearTAK plugin app template.\nService action:\n%1$s</string>
+    <string name="template_settings_hint">External settings hook for action:\n%1$s</string>
+</resources>
