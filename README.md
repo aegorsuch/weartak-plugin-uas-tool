@@ -16,6 +16,10 @@ integrations are not implemented. Aircraft connection, telemetry, commands,
 altitude control, map destination execution, and follow-me behavior are not
 implemented. No flight commands are sent.
 
+### Changelog
+
+- 5.9.0: Align UAS versions with WearTAK 5.9.0.
+
 ## Point of Contacts
 
 Not documented.

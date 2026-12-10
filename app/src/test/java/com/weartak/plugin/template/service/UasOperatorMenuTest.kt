@@ -34,11 +34,13 @@ class UasOperatorMenuTest {
         }
         val expectedPluginName = if (BuildConfig.DEBUG) "UAS Tool dev" else "UAS Tool"
         val expectedAppName = if (BuildConfig.DEBUG) "UAS Tool Dev" else "UAS Tool"
+        val expectedVersion = if (BuildConfig.DEBUG) "5.9.0-dev" else "5.9.0"
         assertEquals(expectedApplicationId, BuildConfig.APPLICATION_ID)
         assertEquals(expectedApplicationId, plugin.pluginInfo.pluginId)
         assertEquals(expectedPluginName, BuildConfig.PLUGIN_DISPLAY_NAME)
         assertEquals(expectedAppName, RuntimeEnvironment.getApplication().getString(R.string.app_name))
         assertEquals(expectedPluginName, plugin.pluginInfo.displayName)
+        assertEquals(expectedVersion, plugin.pluginInfo.versionName)
         assertEquals(3, plugin.apiVersion)
         assertTrue(plugin.capabilities.hostedMainUi)
         val cards = plugin.mainUiSchema.cards

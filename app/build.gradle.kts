@@ -11,8 +11,8 @@ android {
         applicationId = "com.weartak.plugin.uastool"
         minSdk = 30
         targetSdk = 34
-        versionCode = 2
-        versionName = "0.1.1-dev"
+        versionCode = 590
+        versionName = "5.9.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "PLUGIN_DISPLAY_NAME", "\"UAS Tool\"")
     }
@@ -21,6 +21,7 @@ android {
         debug {
             isMinifyEnabled = false
             applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
             buildConfigField("String", "PLUGIN_DISPLAY_NAME", "\"UAS Tool dev\"")
         }
         release {
