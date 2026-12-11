@@ -44,6 +44,15 @@ Requires JDK 17, Android SDK API 34, and Android Build Tools 35.0.0.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build-dev.ps1
 ```
 
+TAK.gov GitLab CI runs unit tests and lint for debug and release variants on
+merge requests, branches, and tags. Protected `main` pushes and protected
+version tags (`vX.Y.Z` or `vX.Y.Z.N`) also build a production-signed APK and
+publish it as a pipeline artifact. Protect `main` and matching release tags in
+TAK.gov GitLab. Configure `TAK_REGISTRY_HOST` and protected CI variables
+`WEARTAK_RELEASE_KEYSTORE_B64`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`,
+and `RELEASE_KEY_PASSWORD`; the signing certificate is checked before artifact
+publication.
+
 Rebuild and verify the source-pinned SDK AARs before changing the SDK pin:
 
 ```powershell

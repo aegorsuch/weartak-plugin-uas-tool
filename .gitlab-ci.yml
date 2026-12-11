@@ -3,30 +3,59 @@ variables:
   KUBERNETES_MEMORY_LIMIT: "8Gi"
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
 
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "push"'
+      when: never
+    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_COMMIT_BRANCH'
+
 stages:
-  - build
+  - verify
+  - package
 
-.release_build:
-  stage: build
-
+.android_build:
   image:
     name: ${TAK_REGISTRY_HOST}/devsecops/gradle-build-launcher:17-${GRADLE_BUILD_LAUNCHER_TAG}
     entrypoint: [""]
+  tags:
+    - linux-canary
 
+verify:
+  extends: .android_build
+  stage: verify
+  interruptible: true
+  script:
+    - chmod +x gradlew
+    - ./gradlew --no-daemon --console=plain :app:testDebugUnitTest :app:testReleaseUnitTest :app:lintDebug :app:lintRelease :app:assembleDebug
+  artifacts:
+    when: always
+    expire_in: 14 days
+    reports:
+      junit:
+        - app/build/test-results/testDebugUnitTest/TEST-*.xml
+        - app/build/test-results/testReleaseUnitTest/TEST-*.xml
+    paths:
+      - app/build/reports/
+      - app/build/outputs/apk/debug/*.apk
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
+    - if: '$CI_COMMIT_TAG'
+
+.release_build:
+  extends: .android_build
+  stage: package
   before_script:
     - chmod +x gradlew
-
-    # Validate signing credentials
     - |
+      set -eu
       for var in WEARTAK_RELEASE_KEYSTORE_B64 RELEASE_STORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD; do
-        [ -n "$(printenv "$var")" ] || { echo "ERROR: Missing $var"; exit 1; }
+        [ -n "$(printenv "$var")" ] || { echo "ERROR: Missing protected variable $var"; exit 1; }
       done
-
-    # Restore production keystore
     - printf '%s' "$WEARTAK_RELEASE_KEYSTORE_B64" | base64 -d > "$CI_PROJECT_DIR/app/weartak.keystore"
     - chmod 600 "$CI_PROJECT_DIR/app/weartak.keystore"
-
-    # Existing plugin Gradle script reads this automatically
     - |
       cat > signing.properties <<EOF
       RELEASE_KEYSTORE_FILE=app/weartak.keystore
@@ -35,87 +64,58 @@ stages:
       RELEASE_KEY_PASSWORD=$RELEASE_KEY_PASSWORD
       EOF
     - chmod 600 signing.properties
-
-    # Validate keystore
     - |
       keytool -list \
         -keystore app/weartak.keystore \
         -storepass "$RELEASE_STORE_PASSWORD" \
         -alias "$RELEASE_KEY_ALIAS" >/dev/null
-
-    - echo "Production signing credentials verified."
-
+      echo "Production signing credentials verified."
   script:
-    - ./gradlew --no-daemon clean :app:assembleRelease
-
-    # Verify APK exists and uses WearTAK production certificate
+    - ./gradlew --no-daemon --console=plain clean :app:assembleRelease
     - |
       set -eu
-
       APK="$(find app/build/outputs/apk/release -type f -name '*.apk' | head -1)"
       [ -n "$APK" ] || { echo "ERROR: No release APK"; exit 1; }
 
       SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/android-sdk-linux}}"
       APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -1)"
-
       [ -n "$APKSIGNER" ] && [ -x "$APKSIGNER" ] || {
         echo "ERROR: apksigner missing"
         exit 1
       }
-      
-      EXPECTED="1579b600cd84e619e76a91c2db6b031938c999bc2aad926b9a51ec2b166d348d"
 
+      EXPECTED="1579b600cd84e619e76a91c2db6b031938c999bc2aad926b9a51ec2b166d348d"
+      SIGNER_OUTPUT="$("$APKSIGNER" verify --print-certs "$APK")"
       ACTUAL="$(
-        "$APKSIGNER" verify --print-certs "$APK" |
+        printf '%s\n' "$SIGNER_OUTPUT" |
         sed -n 's/.*certificate SHA-256 digest: //p' |
-        head -1 |
         tr '[:upper:]' '[:lower:]'
       )"
 
       echo "APK: $APK"
       echo "Signer: $ACTUAL"
-
       [ "$ACTUAL" = "$EXPECTED" ] || {
         echo "ERROR: Unexpected signing certificate"
         exit 1
       }
-
       echo "Release APK verified."
-
   artifacts:
     when: on_success
     expire_in: 30 days
     paths:
       - app/build/outputs/apk/release/*.apk
 
-# Build release when master is updated
-master_release:
+main_release:
   extends: .release_build
   rules:
-    - if: '$CI_COMMIT_BRANCH == "master" && $CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_PIPELINE_SOURCE == "push"'
 
-# Official tagged releases
 official_release:
   extends: .release_build
   artifacts:
+    when: on_success
     expire_in: never
+    paths:
+      - app/build/outputs/apk/release/*.apk
   rules:
-    - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$/'
-
-# Validate merge requests without production signing
-verify_merge_request:
-  stage: build
-  image:
-    name: ${TAK_REGISTRY_HOST}/devsecops/gradle-build-launcher:17-${GRADLE_BUILD_LAUNCHER_TAG}
-    entrypoint: [""]
-
-  interruptible: true
-
-  before_script:
-    - chmod +x gradlew
-
-  script:
-    - ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
-
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$/ && $CI_COMMIT_REF_PROTECTED == "true"'
