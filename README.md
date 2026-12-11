@@ -53,6 +53,14 @@ TAK.gov GitLab. Configure `TAK_REGISTRY_HOST` and protected CI variables
 and `RELEASE_KEY_PASSWORD`; the signing certificate is checked before artifact
 publication.
 
+Protected `main` builds publish the verified APK to the
+[GitHub rolling release](https://github.com/aegorsuch/weartak-plugin-uas-tool/releases/tag/TAK.gov-Forge-CI-CD-Pipeline-Release).
+Configure `UASTOOL_GITHUB_TOKEN` in
+[TAK.gov CI/CD variables](https://git.tak.gov/weartak-plugins/weartak-plugin-uas-tool/-/settings/ci_cd)
+as protected, masked, and hidden, with variable expansion disabled. Use a
+repository-scoped GitHub token with Contents read/write. Publishing verifies
+the APK checksum and uploaded bytes, and refuses older pipelines.
+
 Rebuild and verify the source-pinned SDK AARs before changing the SDK pin:
 
 ```powershell

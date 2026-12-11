@@ -14,6 +14,7 @@ workflow:
 stages:
   - verify
   - package
+  - publish
 
 .android_build:
   image:
@@ -21,6 +22,14 @@ stages:
     entrypoint: [""]
   tags:
     - linux-canary
+
+publisher_tests:
+  stage: verify
+  image: python:3.12-slim
+  tags:
+    - linux-canary
+  script:
+    - python -m unittest discover -s ci/tests -v
 
 verify:
   extends: .android_build
@@ -74,8 +83,12 @@ verify:
     - ./gradlew --no-daemon --console=plain clean :app:assembleRelease
     - |
       set -eu
-      APK="$(find app/build/outputs/apk/release -type f -name '*.apk' | head -1)"
-      [ -n "$APK" ] || { echo "ERROR: No release APK"; exit 1; }
+      set -- app/build/outputs/apk/release/*.apk
+      [ "$#" -eq 1 ] && [ -f "$1" ] || {
+        echo "ERROR: Expected exactly one release APK"
+        exit 1
+      }
+      APK="$1"
 
       SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/android-sdk-linux}}"
       APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -1)"
@@ -99,11 +112,16 @@ verify:
         exit 1
       }
       echo "Release APK verified."
+      sha256sum "$APK" > app/build/outputs/apk/release/verified-apk.sha256
+  after_script:
+    - rm -f app/weartak.keystore signing.properties
   artifacts:
     when: on_success
     expire_in: 30 days
     paths:
       - app/build/outputs/apk/release/*.apk
+      - app/build/outputs/apk/release/verified-apk.sha256
+      - app/build/outputs/apk/release/output-metadata.json
 
 main_release:
   extends: .release_build
@@ -119,3 +137,17 @@ official_release:
       - app/build/outputs/apk/release/*.apk
   rules:
     - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$/ && $CI_COMMIT_REF_PROTECTED == "true"'
+
+publish_github_main:
+  stage: publish
+  image: python:3.12-slim
+  tags:
+    - linux-canary
+  dependencies:
+    - main_release
+  resource_group: uas-tool-github-main
+  interruptible: false
+  script:
+    - python ci/publish_github_release.py
+  rules:
+    - if: '$CI_SERVER_HOST == "git.tak.gov" && $CI_PROJECT_PATH == "weartak-plugins/weartak-plugin-uas-tool" && $CI_COMMIT_BRANCH == "main" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_PIPELINE_SOURCE == "push"'
